@@ -1,30 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import Header from './Header';
 import Footer from './Footer';
-import { mainCourses, snacks, beverageImages, beverages } from '../data/menuData';
-
-// Reusable hook for observing elements
-const useIntersectionObserver = (options: IntersectionObserverInit) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const elementRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setIsVisible(true);
-        elementRef.current && observer.unobserve(elementRef.current);
-      }
-    }, options);
-
-    if (elementRef.current) observer.observe(elementRef.current);
-
-    return () => {
-      elementRef.current && observer.unobserve(elementRef.current);
-    };
-  }, [options]);
-
-  return { elementRef, isVisible };
-};
+import { mainCourses, snacks, beverages } from '../data/menuData';
+import useIntersectionObserver from '../hooks/useIntersectionObserver';
 
 const MenuCategory: React.FC<{ title: string }> = ({ title }) => {
   const { elementRef, isVisible } = useIntersectionObserver({ threshold: 0.1 });
@@ -129,10 +107,14 @@ const MenuPage: React.FC = () => {
               <div>
                 <MenuCategory title="Beverages" />
                 <div className="grid md:grid-cols-3 gap-12 my-12">
-                    {beverageImages.map((item, index) => <MenuImageItem key={item.name} {...item} index={index} />)}
+                  {beverages.filter(item => item.image).map((item, index) => (
+                    <MenuImageItem key={item.name} {...item} image={item.image!} index={index} />
+                  ))}
                 </div>
                 <div className="grid md:grid-cols-2 gap-x-12">
-                    {beverages.map((item, index) => <MenuItem key={item.name} {...item} index={index + beverageImages.length} />)}
+                  {beverages.filter(item => !item.image).map((item, index) => (
+                    <MenuItem key={item.name} {...item} index={index} />
+                  ))}
                 </div>
               </div>
             </div>
